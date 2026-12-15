@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from critic.api.responses import api_response
 from critic.api.schema import problem_responses, wrapped
 from critic.api.views import V3APIView
-from review.providers import CATEGORIES, ProviderError
+from review.providers import CATEGORIES, ProviderError, external_link
 
 from .services import get_or_fetch_item, provider_api_error
 
@@ -89,6 +89,12 @@ class BookDetailsSerializer(serializers.Serializer):
     pages = serializers.IntegerField(allow_null=True, help_text='Median page count of the editions')
 
 
+# Schema only: a link to the item's page on another site.
+class ExternalLinkSerializer(serializers.Serializer):
+    site = serializers.CharField(help_text='Name of the site, e.g. IMDb')
+    url = serializers.URLField()
+
+
 _DETAILS_SERIALIZERS = {
     'movie': MediaTypeDetailsSerializer,
     'series': MediaTypeDetailsSerializer,
@@ -114,6 +120,10 @@ def _item_schema_serializer(category):
         'description': serializers.CharField(allow_null=True),
         'provider_rating': serializers.FloatField(allow_null=True, help_text="The source's rating, 0-10"),
         'details': _DETAILS_SERIALIZERS[category](),
+        'external_link': ExternalLinkSerializer(
+            allow_null=True,
+            help_text="The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none",
+        ),
     }
     name = '{}ItemSerializer'.format(category.capitalize())
     return type(name, (serializers.Serializer,), {**fields, '__module__': __name__})
@@ -134,6 +144,7 @@ class ItemSerializer(serializers.BaseSerializer):
 
     def to_representation(self, item):
         start_year, end_year = parse_years(item.year)
+        link = external_link(item.item_id, item.steam_app_id)
         return {
             'id': item.item_id,
             'category': item.category,
@@ -147,6 +158,7 @@ class ItemSerializer(serializers.BaseSerializer):
             'description': _text(item.description),
             'provider_rating': _rating(item.rating),
             'details': item_details(item),
+            'external_link': {'site': link.site, 'url': link.url} if link else None,
         }
 
 

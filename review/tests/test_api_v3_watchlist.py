@@ -42,13 +42,16 @@ class WatchlistApiTestCase(ReviewsApiTestCase):
 
 class ListTest(WatchlistApiTestCase):
     def test_shape(self):
-        entry = add_entry(self.alice, title='Heat')
+        entry = add_entry(self.alice, item_id='omdb_tt0113277', title='Heat')
         body = self.client.get(LIST_URL).json()
         self.assertEqual(body['meta'], {'pagination': {'count': 1, 'limit': 20, 'offset': 0}})
         [data] = body['data']
         self.assertEqual(set(data), {'item', 'added_at'})
         self.assertEqual(data['item']['id'], entry.review_item_id)
         self.assertEqual(data['item']['title'], 'Heat')
+        self.assertEqual(
+            data['item']['external_link'], {'site': 'IMDb', 'url': 'https://www.imdb.com/title/tt0113277/'},
+        )
         self.assertEqual(parse_datetime(data['added_at']), entry.added_at)
 
     def test_newest_first_then_newest_id(self):
