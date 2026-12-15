@@ -332,6 +332,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["MediaTypeDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `anime` - anime
@@ -366,6 +368,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["BookDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `book` - book
@@ -399,6 +403,12 @@ export interface components {
             errors?: components["schemas"]["FieldError"][];
             existing_review_id: number;
         };
+        ExternalLink: {
+            /** @description Name of the site, e.g. IMDb */
+            site: string;
+            /** Format: uri */
+            url: string;
+        };
         FieldError: {
             field: string | null;
             code: string;
@@ -431,6 +441,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["GameDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `game` - game
@@ -483,6 +495,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["MediaTypeDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `manga` - manga
@@ -517,6 +531,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["MediaTypeDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `movie` - movie
@@ -657,6 +673,8 @@ export interface components {
              */
             provider_rating: number | null;
             details: components["schemas"]["MediaTypeDetails"];
+            /** @description The item's page on another site: IMDb, MyAnimeList, Open Library or Steam. Null when there's none */
+            external_link: components["schemas"]["ExternalLink"] | null;
         };
         /**
          * @description * `series` - series
