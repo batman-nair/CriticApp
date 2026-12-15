@@ -68,6 +68,7 @@ const ICON_NAMES: IconName[] = [
   'bookmark-plus',
   'bookmark-check',
   'bookmark-minus',
+  'external-link',
 ]
 
 const SORT_OPTIONS = [
