@@ -19,6 +19,8 @@ class ReviewItem(models.Model):
     # Other names the provider knows the item by (MAL's English and Japanese
     # titles and synonyms), one per line. Only searched, not shown.
     alternative_titles = models.TextField(blank=True, default='')
+    # The game's Steam app id from IGDB. Only used to build the Steam link.
+    steam_app_id = models.CharField(max_length=20, blank=True, default='')
     description = models.TextField()
     rating = models.CharField(max_length=5)
     last_refreshed_at = models.DateTimeField(null=True, blank=True, db_index=True)
