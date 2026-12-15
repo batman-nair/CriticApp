@@ -99,6 +99,7 @@ it('leaves out About when there’s nothing to say', () => {
     languages: [],
     description: '  ',
     details: { media_type: null },
+    external_link: null,
   })
   render(<WatchlistDetail item={item} ratingLabel="MyAnimeList" />)
 

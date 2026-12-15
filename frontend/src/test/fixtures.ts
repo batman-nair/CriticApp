@@ -44,6 +44,10 @@ export function makeItem(overrides: Partial<Item> = {}): Item {
     description: 'A bounty hunter crew drifts through the solar system.',
     provider_rating: 8.8,
     details: { media_type: 'tv' },
+    external_link: {
+      site: 'MyAnimeList',
+      url: 'https://myanimelist.net/anime/1',
+    },
     ...overrides,
   } as Item
 }

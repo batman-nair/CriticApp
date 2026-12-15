@@ -131,6 +131,7 @@ it('leaves out About with no facts and no description', () => {
       creators: [],
       details: { media_type: null },
       description: null,
+      external_link: null,
     }),
   )
 
@@ -152,6 +153,7 @@ it('has no Type row for a game', () => {
       category: 'game',
       title: 'Final Fantasy VII',
       details: { platforms: ['PlayStation'] },
+      external_link: null,
     }),
   )
 

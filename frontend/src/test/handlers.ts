@@ -37,6 +37,10 @@ export const defaultReviews = [
       end_year: null,
       genres: ['Action', 'Sci-Fi'],
       details: { media_type: 'movie' },
+      external_link: {
+        site: 'IMDb',
+        url: 'https://www.imdb.com/title/tt0133093/',
+      },
     }),
     rating: 8,
     text: null,
@@ -58,6 +62,10 @@ export const defaultWatchlist = [
       genres: ['Sci-Fi', 'Adventure'],
       languages: ['English'],
       details: { media_type: 'movie' },
+      external_link: {
+        site: 'IMDb',
+        url: 'https://www.imdb.com/title/tt15239678/',
+      },
     }),
     added_at: '2025-04-02T12:00:00Z',
   }),
@@ -69,6 +77,10 @@ export const defaultWatchlist = [
       start_year: 2023,
       end_year: 2024,
       genres: ['Adventure', 'Fantasy', 'Drama'],
+      external_link: {
+        site: 'MyAnimeList',
+        url: 'https://myanimelist.net/anime/52991',
+      },
     }),
     added_at: '2025-04-01T12:00:00Z',
   }),
