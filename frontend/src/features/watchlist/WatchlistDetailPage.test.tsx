@@ -111,7 +111,12 @@ it('shows a listed title from a direct link, with the date it was added', async 
 
 it('fetches a title the list hasn’t loaded, showing a skeleton until it comes', async () => {
   const { ids } = serveItem((id) =>
-    makeItem({ id, title: 'Hollow Knight', category: 'game' }),
+    makeItem({
+      id,
+      title: 'Hollow Knight',
+      category: 'game',
+      external_link: null,
+    }),
   )
   renderRoute('/watchlist/items/igdb%3A1')
 

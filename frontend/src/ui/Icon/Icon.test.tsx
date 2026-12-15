@@ -24,6 +24,7 @@ const names: IconName[] = [
   'bookmark-plus',
   'bookmark-check',
   'bookmark-minus',
+  'external-link',
 ]
 
 it.each(names)(

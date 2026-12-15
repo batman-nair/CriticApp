@@ -99,6 +99,7 @@ it('leaves out About when there’s nothing to say', () => {
     languages: [],
     description: '  ',
     details: { media_type: null },
+    external_link: null,
   })
   render(<WatchlistDetail item={item} ratingLabel="MyAnimeList" />)
 
@@ -106,6 +107,31 @@ it('leaves out About when there’s nothing to say', () => {
     screen.queryByRole('heading', { name: 'About' }),
   ).not.toBeInTheDocument()
   expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+})
+
+it('links to the title’s page on another site, in a new tab', () => {
+  render(<WatchlistDetail item={makeItem()} ratingLabel="MyAnimeList" />)
+
+  const about = screen.getByRole('heading', {
+    level: 3,
+    name: 'About',
+  }).parentElement!
+  const link = within(about).getByRole('link', {
+    name: 'View on MyAnimeList (opens in a new tab)',
+  })
+  expect(link).toHaveAttribute('href', 'https://myanimelist.net/anime/1')
+  expect(link).toHaveAttribute('target', '_blank')
+})
+
+it('has no link when the title has no page elsewhere', () => {
+  render(
+    <WatchlistDetail
+      item={makeItem({ external_link: null })}
+      ratingLabel="MyAnimeList"
+    />,
+  )
+
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
 })
 
 it('shows the actions it’s given', () => {

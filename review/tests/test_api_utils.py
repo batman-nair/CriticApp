@@ -895,6 +895,11 @@ def _igdb_game(game_id=1942, **extra):
             {'id': 3, 'company': {'id': 909, 'name': 'Saber Interactive'}, 'developer': True},
             {'id': 4, 'company': {'id': 908, 'name': 'CD Projekt RED'}, 'developer': True},
         ],
+        # Source 5 is GOG, 1 is Steam.
+        'external_games': [
+            {'id': 1, 'uid': '1207664643', 'external_game_source': 5},
+            {'id': 2, 'uid': '292030', 'external_game_source': 1},
+        ],
     }
     game.update(extra)
     return {key: value for key, value in game.items() if value is not _DROP}
@@ -1192,7 +1197,8 @@ class IGDBProviderTest(SimpleTestCase):
         self.assertEqual(
             post_mock.call_args.kwargs['data'],
             'fields name,first_release_date,cover.image_id,genres.name,total_rating,platforms.name,'
-            'summary,involved_companies.company.name,involved_companies.developer; where id = 1942;',
+            'summary,involved_companies.company.name,involved_companies.developer,'
+            'external_games.uid,external_games.external_game_source; where id = 1942;',
         )
         self.assertEqual(details.genres, ['Role-playing (RPG)', 'Adventure'])
         # Developers only, without the publisher.
@@ -1200,6 +1206,7 @@ class IGDBProviderTest(SimpleTestCase):
         self.assertEqual(details.platforms, ['PC (Microsoft Windows)', 'PlayStation 4'])
         self.assertEqual(details.languages, [])
         self.assertEqual(details.provider_rating, 9.3)
+        self.assertEqual(details.steam_app_id, '292030')
         self.assertEqual(details.to_review_item_fields(), {
             'item_id': 'igdb_1942',
             'category': 'game',
@@ -1211,6 +1218,7 @@ class IGDBProviderTest(SimpleTestCase):
             'attr3': 'PC (Microsoft Windows), PlayStation 4',
             'description': 'Geralt hunts monsters.',
             'rating': '9.3',
+            'steam_app_id': '292030',
         })
 
     def test_details_with_missing_optional_fields(self):
@@ -1230,7 +1238,66 @@ class IGDBProviderTest(SimpleTestCase):
             'attr3': '',
             'description': '',
             'rating': 'N/A',
+            'steam_app_id': '',
         })
+
+    def test_steam_app_id_needs_a_valid_steam_entry(self):
+        gog = {'id': 1, 'uid': '1207664643', 'external_game_source': 5}
+        cases = [
+            ('no Steam entry', [gog]),
+            ('no external games', _DROP),
+            ('external games null', None),
+            ('empty list', []),
+            ('uid zero', [{'uid': '0', 'external_game_source': 1}]),
+            ('uid with a leading zero', [{'uid': '0292', 'external_game_source': 1}]),
+            ('uid not a number', [{'uid': 'abc', 'external_game_source': 1}]),
+            ('uid too long', [{'uid': '1' * 21, 'external_game_source': 1}]),
+            ('uid missing', [{'external_game_source': 1}]),
+        ]
+        self._with_cached_token()
+        for name, external_games in cases:
+            with self.subTest(name):
+                with mock.patch(REQUESTS_POST, return_value=_igdb_response([_igdb_game(external_games=external_games)])):
+                    details = IGDBProvider().get_details('igdb_1942')
+
+                self.assertIsNone(details.steam_app_id)
+                self.assertEqual(details.to_review_item_fields()['steam_app_id'], '')
+
+    def test_steam_app_id_takes_the_first_steam_entry(self):
+        self._with_cached_token()
+        external_games = [
+            {'uid': '0292', 'external_game_source': 1},
+            {'uid': '292030', 'external_game_source': 1},
+            {'uid': '499450', 'external_game_source': 1},
+        ]
+        with mock.patch(REQUESTS_POST, return_value=_igdb_response([_igdb_game(external_games=external_games)])):
+            details = IGDBProvider().get_details('igdb_1942')
+
+        self.assertEqual(details.steam_app_id, '292030')
+
+    def test_malformed_steam_entries_are_dropped_not_raised(self):
+        # The Steam id only feeds a link, so it never fails the whole item.
+        cases = [
+            ('external games not a list', {'uid': '292030', 'external_game_source': 1}),
+            ('external games text', '292030'),
+            ('entry not an object', [292030, '292030', None]),
+            ('uid not text', [{'uid': 292030, 'external_game_source': 1}]),
+            ('source true', [{'uid': '292030', 'external_game_source': True}]),
+            ('source text', [{'uid': '292030', 'external_game_source': '1'}]),
+            ('source float', [{'uid': '292030', 'external_game_source': 1.0}]),
+            ('source missing', [{'uid': '292030'}]),
+        ]
+        self._with_cached_token()
+        for name, external_games in cases:
+            with self.subTest(name):
+                with mock.patch(REQUESTS_POST, return_value=_igdb_response([_igdb_game(external_games=external_games)])):
+                    details = IGDBProvider().get_details('igdb_1942')
+
+                self.assertIsNone(details.steam_app_id)
+                self.assertEqual(details.title, 'The Witcher 3: Wild Hunt')
+                self.assertEqual(details.creators, ['CD Projekt RED', 'Saber Interactive'])
+                self.assertEqual(details.platforms, ['PC (Microsoft Windows)', 'PlayStation 4'])
+                self.assertEqual(details.description, 'Geralt hunts monsters.')
 
     def test_long_title_and_platform_list_fit_the_columns(self):
         self._with_cached_token()

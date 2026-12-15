@@ -131,6 +131,7 @@ it('leaves out About with no facts and no description', () => {
       creators: [],
       details: { media_type: null },
       description: null,
+      external_link: null,
     }),
   )
 
@@ -138,6 +139,42 @@ it('leaves out About with no facts and no description', () => {
     screen.queryByRole('heading', { name: 'About' }),
   ).not.toBeInTheDocument()
   expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+})
+
+it('links to the item’s page on another site, in a new tab', () => {
+  renderDetail()
+
+  const link = screen.getByRole('link', {
+    name: 'View on MyAnimeList (opens in a new tab)',
+  })
+  expect(link).toHaveAttribute('href', 'https://myanimelist.net/anime/1')
+  expect(link).toHaveAttribute('target', '_blank')
+})
+
+it('has no link when the item has no page elsewhere', () => {
+  renderDetail(withItem({ external_link: null }))
+
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  expect(aboutRows()).toHaveLength(3)
+})
+
+it('shows About for the link alone, with no facts and no description', () => {
+  renderDetail(
+    withItem({
+      genres: [],
+      creators: [],
+      details: { media_type: null },
+      description: null,
+    }),
+  )
+
+  const about = screen.getByRole('heading', { level: 3, name: 'About' })
+    .parentElement as HTMLElement
+  expect(within(about).queryByRole('term')).not.toBeInTheDocument()
+  expect(
+    within(about).getByRole('link', { name: /^View on MyAnimeList/ }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('separator')).toBeInTheDocument()
 })
 
 it('leaves out empty facts', () => {
@@ -152,6 +189,7 @@ it('has no Type row for a game', () => {
       category: 'game',
       title: 'Final Fantasy VII',
       details: { platforms: ['PlayStation'] },
+      external_link: null,
     }),
   )
 
@@ -208,4 +246,5 @@ it('puts children in place of the ratings, notes and About', () => {
   expect(
     screen.queryByRole('heading', { name: 'About' }),
   ).not.toBeInTheDocument()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
 })

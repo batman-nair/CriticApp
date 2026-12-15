@@ -157,6 +157,7 @@ class Command(BaseCommand):
                 item.attr3 = fields.get('attr3', item.attr3)
                 item.language = fields.get('language', item.language)
                 item.alternative_titles = fields.get('alternative_titles', item.alternative_titles)
+                item.steam_app_id = fields.get('steam_app_id', item.steam_app_id)
                 item.description = fields.get('description', item.description)
                 item.rating = fields.get('rating', item.rating)
                 item.last_refreshed_at = now

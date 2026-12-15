@@ -3,6 +3,7 @@ import type { Item } from '../../api/types'
 import { categoryVars, reviewCategory } from '../../lib/categories'
 import { formatDate, formatMediaType, formatYears } from '../../lib/format'
 import { Description } from '../../ui/Description/Description'
+import { ExternalLink } from '../../ui/ExternalLink/ExternalLink'
 import { Icon } from '../../ui/Icon/Icon'
 import { Poster } from '../../ui/Poster/Poster'
 import { singularLabel } from './singularLabel'
@@ -90,7 +91,7 @@ export function WatchlistDetail({
           </dl>
         )}
         {actions}
-        {(about.length > 0 || description) && (
+        {(about.length > 0 || description || item.external_link) && (
           <>
             <hr className={styles.divider} />
             <div className={styles.about}>
@@ -106,6 +107,14 @@ export function WatchlistDetail({
                 </dl>
               )}
               {description && <Description text={description} />}
+              {item.external_link && (
+                <ExternalLink
+                  className={styles.link}
+                  href={item.external_link.url}
+                >
+                  View on {item.external_link.site}
+                </ExternalLink>
+              )}
             </div>
           </>
         )}

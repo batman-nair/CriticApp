@@ -100,7 +100,8 @@ search results are a shorter form of it (see `/search`):
   "languages": [],
   "description": "...",
   "provider_rating": 9.3,
-  "details": {"media_type": "tv"}
+  "details": {"media_type": "tv"},
+  "external_link": {"site": "MyAnimeList", "url": "https://myanimelist.net/anime/52991"}
 }
 ```
 
@@ -120,6 +121,10 @@ search results are a shorter form of it (see `/search`):
 - `start_year` / `end_year` come from the stored year text. `end_year` is
   `null` both for a single year and for a title that's still running.
 - `provider_rating` is the data source's rating on a 0-10 scale.
+- `external_link` is the item's page on another site, worked out from its
+  id: IMDb for movies and series, MyAnimeList for anime and manga, Open
+  Library for books, and Steam for games (by the Steam app id IGDB gives).
+  It's `null` for games not on Steam and for legacy `rawg_` games.
 - Items are stored in the old `ReviewItem` columns (`attr1` = genres,
   `attr2` = creators, `attr3` = details, comma-separated text); the
   serializer in `review/api_v3/items.py` maps them.

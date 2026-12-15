@@ -95,12 +95,13 @@ class ItemSerializerTest(TestCase):
             'description': 'In a world where people collect Pokémon...',
             'provider_rating': 6.5,
             'details': {'media_type': 'movie'},
+            'external_link': {'site': 'IMDb', 'url': 'https://www.imdb.com/title/tt5884052/'},
         })
 
     def test_key_order(self):
         self.assertEqual(list(self.data('movie')), [
             'id', 'category', 'title', 'image_url', 'start_year', 'end_year', 'genres', 'creators',
-            'languages', 'description', 'provider_rating', 'details',
+            'languages', 'description', 'provider_rating', 'details', 'external_link',
         ])
 
     def test_series_with_missing_values(self):
@@ -117,6 +118,12 @@ class ItemSerializerTest(TestCase):
         self.assertEqual(data['languages'], [])
         self.assertIsNone(data['description'])
         self.assertEqual(data['provider_rating'], 9.3)
+        self.assertIsNone(data['external_link'])
+
+    def test_game_on_steam(self):
+        self.assertEqual(self.data('game', steam_app_id='292030')['external_link'], {
+            'site': 'Steam', 'url': 'https://store.steampowered.com/app/292030/',
+        })
 
     def test_legacy_rawg_game(self):
         data = self.data(
@@ -126,6 +133,7 @@ class ItemSerializerTest(TestCase):
         self.assertEqual((data['start_year'], data['end_year']), (2015, None))
         self.assertEqual(data['details'], {'platforms': ['PC', 'PlayStation 4', 'Xbox One']})
         self.assertEqual(data['provider_rating'], 8.84)
+        self.assertIsNone(data['external_link'])
 
     def test_game_without_platforms(self):
         self.assertEqual(self.data('game', attr3='')['details'], {'platforms': []})
@@ -327,6 +335,7 @@ class V3ItemDetailTest(APITestCase):
             'description': 'After the adventure.',
             'provider_rating': 9.3,
             'details': {'media_type': 'tv'},
+            'external_link': {'site': 'MyAnimeList', 'url': 'https://myanimelist.net/anime/52991'},
         })
         self.assertTrue(ReviewItem.objects.filter(item_id='mal_anime_52991').exists())
 

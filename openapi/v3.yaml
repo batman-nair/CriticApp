@@ -1104,12 +1104,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/MediaTypeDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url
@@ -1174,12 +1181,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/BookDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url
@@ -1265,6 +1279,18 @@ components:
       - status
       - title
       - type
+    ExternalLink:
+      type: object
+      properties:
+        site:
+          type: string
+          description: Name of the site, e.g. IMDb
+        url:
+          type: string
+          format: uri
+      required:
+      - site
+      - url
     FieldError:
       type: object
       properties:
@@ -1331,12 +1357,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/GameDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url
@@ -1463,12 +1496,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/MediaTypeDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url
@@ -1534,12 +1574,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/MediaTypeDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url
@@ -1886,12 +1933,19 @@ components:
           description: The source's rating, 0-10
         details:
           $ref: '#/components/schemas/MediaTypeDetails'
+        external_link:
+          allOf:
+          - $ref: '#/components/schemas/ExternalLink'
+          nullable: true
+          description: 'The item''s page on another site: IMDb, MyAnimeList, Open
+            Library or Steam. Null when there''s none'
       required:
       - category
       - creators
       - description
       - details
       - end_year
+      - external_link
       - genres
       - id
       - image_url

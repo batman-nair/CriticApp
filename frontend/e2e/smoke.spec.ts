@@ -40,6 +40,7 @@ const review: Schemas['Review'] = {
     description: 'A game that only exists in the smoke test.',
     provider_rating: 8.1,
     details: { platforms: ['PC'] },
+    external_link: null,
   },
   rating: 8.5,
   text: 'Checks that the image works.',
@@ -64,6 +65,10 @@ const bookReview: Schemas['Review'] = {
     description: null,
     provider_rating: null,
     details: { pages: 200 },
+    external_link: {
+      site: 'Open Library',
+      url: 'https://openlibrary.org/works/OL1W',
+    },
   },
   rating: 7,
   text: null,

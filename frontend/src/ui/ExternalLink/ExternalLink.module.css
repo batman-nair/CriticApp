@@ -1,0 +1,19 @@
+/* As the footer's links: the text's colour, underlined on hover and focus. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.root:hover,
+.root:focus-visible {
+  text-decoration: underline;
+}
+
+.root svg {
+  flex: none;
+}
