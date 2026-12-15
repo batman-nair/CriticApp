@@ -242,6 +242,26 @@ class RefreshReviewItemsCommandTest(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.alternative_titles, 'Kept')
 
+    def test_refresh_fills_and_clears_steam_app_id(self):
+        item = self._create_item('igdb_1942', category='game')
+        with_steam = _ProviderStub({'igdb_1942': _details('igdb_1942', category='game', title='Old Title', steam_app_id='292030')})
+
+        with mock.patch('review.management.commands.refresh_review_items.Command._build_provider', return_value=with_steam):
+            call_command('refresh_review_items', max_items=10, stale_days=14, min_retry_hours=0, request_delay_ms=0)
+
+        item.refresh_from_db()
+        self.assertEqual(item.steam_app_id, '292030')
+
+        # A later refresh after IGDB dropped the Steam entry clears it.
+        ReviewItem.objects.filter(item_id='igdb_1942').update(last_refreshed_at=None)
+        without_steam = _ProviderStub({'igdb_1942': _details('igdb_1942', category='game', title='Old Title')})
+
+        with mock.patch('review.management.commands.refresh_review_items.Command._build_provider', return_value=without_steam):
+            call_command('refresh_review_items', max_items=10, stale_days=14, min_retry_hours=0, request_delay_ms=0)
+
+        item.refresh_from_db()
+        self.assertEqual(item.steam_app_id, '')
+
     def test_refreshed_fields_are_stored_as_the_columns_expect(self):
         item = self._create_item('omdb_fields')
         provider = _ProviderStub({
