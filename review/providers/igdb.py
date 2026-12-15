@@ -2,6 +2,7 @@ import math
 import os
 import re
 from datetime import datetime, timezone
+from typing import Optional
 
 from django.core.cache import cache
 
@@ -25,10 +26,15 @@ class IGDBProvider(Provider):
     # without editions. DLC, expansions, bundles, mods, ports etc. are left out.
     SEARCH_FILTER = 'where version_parent = null & game_type = (0,4,8,9,10);'
     _SEARCH_FIELDS = 'name,first_release_date,cover.image_id,genres.name,total_rating,platforms.name'
-    _DETAIL_FIELDS = _SEARCH_FIELDS + ',summary,involved_companies.company.name,involved_companies.developer'
+    _DETAIL_FIELDS = (_SEARCH_FIELDS + ',summary,involved_companies.company.name,involved_companies.developer'
+                      ',external_games.uid,external_games.external_game_source')
     _COVER_URL = 'https://images.igdb.com/igdb/image/upload/t_cover_big/{image_id}.jpg'
     # No leading zeros: the stored item id is rebuilt from IGDB's number.
     _GAME_ID_RE = re.compile(r'[1-9][0-9]*')
+    # IGDB's external game source for Steam, whose uid is the Steam app id.
+    _STEAM_SOURCE = 1
+    # No leading zeros, and short enough for ReviewItem.steam_app_id.
+    _STEAM_APP_ID_RE = re.compile(r'[1-9][0-9]{0,19}')
     # Column sizes of ReviewItem.
     _MAX_TITLE_LENGTH = 100
     _MAX_ATTR_LENGTH = 300
@@ -149,4 +155,25 @@ class IGDBProvider(Provider):
             platforms=fit_joined(self._names(game.get("platforms")), self._MAX_ATTR_LENGTH),
             description=self._optional(game.get("summary"), str) or None,
             languages=[],
+            steam_app_id=self._steam_app_id(game.get("external_games")),
         )
+
+    def _steam_app_id(self, external_games) -> Optional[str]:
+        """The uid of the first Steam entry in IGDB's external_games, or None.
+
+        Entries are {"uid": "292030", "external_game_source": 1}. The id only
+        feeds a link, so a malformed value is dropped rather than failing the
+        whole item.
+        """
+        if not isinstance(external_games, list):
+            return None
+        for entry in external_games:
+            if not isinstance(entry, dict):
+                continue
+            source = entry.get("external_game_source")
+            if not self._is_number(source, int) or source != self._STEAM_SOURCE:
+                continue
+            uid = entry.get("uid")
+            if isinstance(uid, str) and self._STEAM_APP_ID_RE.fullmatch(uid):
+                return uid
+        return None

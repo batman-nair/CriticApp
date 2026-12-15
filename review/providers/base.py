@@ -145,11 +145,12 @@ def fit_joined(values: list, max_length: int) -> list:
 # What each ReviewItem column has always held when the provider gave nothing,
 # per category. The language column is only written for the categories listed
 # under 'language'; the others never had a language from their provider.
-# Likewise alternative_titles, which only MAL gives.
+# Likewise alternative_titles, which only MAL gives, and steam_app_id, which
+# only IGDB gives.
 _EMPTY_VALUES = {
     'movie': {'attr1': 'N/A', 'attr2': '', 'attr3': 'N/A', 'description': 'N/A', 'language': ''},
     'series': {'attr1': 'N/A', 'attr2': '', 'attr3': 'N/A', 'description': 'N/A', 'language': ''},
-    'game': {'attr1': '', 'attr2': '', 'attr3': '', 'description': ''},
+    'game': {'attr1': '', 'attr2': '', 'attr3': '', 'description': '', 'steam_app_id': ''},
     'anime': {'attr1': '', 'attr2': '', 'attr3': 'N/A', 'description': '', 'alternative_titles': ''},
     'manga': {'attr1': '', 'attr2': '', 'attr3': 'N/A', 'description': '', 'alternative_titles': ''},
     'book': {'attr1': 'N/A', 'attr2': 'N/A', 'attr3': 'N/A', 'description': 'N/A', 'language': ''},
@@ -195,6 +196,8 @@ class ItemDetails(ItemSummary):
     pages: Optional[int] = None
     # Other names for the item, e.g. its English and Japanese titles.
     alternative_titles: list[str] = field(default_factory=list)
+    # The game's Steam app id, only used to build the Steam link.
+    steam_app_id: Optional[str] = None
 
     @classmethod
     def from_summary(cls, summary: ItemSummary, **fields) -> 'ItemDetails':
@@ -233,6 +236,8 @@ class ItemDetails(ItemSummary):
         if 'alternative_titles' in empty:
             # One per line: titles can hold commas.
             fields['alternative_titles'] = '\n'.join(self.alternative_titles) or empty['alternative_titles']
+        if 'steam_app_id' in empty:
+            fields['steam_app_id'] = self.steam_app_id or empty['steam_app_id']
         return fields
 
 
