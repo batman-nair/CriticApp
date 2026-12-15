@@ -203,6 +203,12 @@
   color: var(--muted);
 }
 
+/* Only as wide as its text, not the whole column. */
+.link {
+  align-self: flex-start;
+  font-size: var(--text-14);
+}
+
 /* Below 640px, from board 15. */
 @media (max-width: 639px) {
   .root {
